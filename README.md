@@ -8,7 +8,7 @@ This is a **personal, locally operated** project for processing the owner's vlog
 
 ## Public project information
 
-The [project home page](https://leterel.github.io/project-26-youtube-vlog-automation/) and [privacy policy](https://leterel.github.io/project-26-youtube-vlog-automation/privacy.html) are maintained in `docs/` for GitHub Pages. **These links will work only after GitHub Pages is enabled** in Settings > Pages, using `main` and `/docs`.
+The [project home page](https://leterel.github.io/project-26-youtube-vlog-automation/) and [privacy policy](https://leterel.github.io/project-26-youtube-vlog-automation/privacy.html) are maintained in `docs/` for GitHub Pages. These pages are optional documentation. GitHub Pages deployment and Google OAuth production verification are not required for the chosen workflow.
 
 ## Existing local implementation
 
@@ -21,3 +21,37 @@ The current local source code has **not been imported or audited for publication
 Do not commit OAuth tokens, client secrets, channel state, unreviewed logs, original recordings, transcripts or generated metadata. The included `.gitignore` provides a baseline defense, not a substitute for reviewing every commit.
 
 GitHub Pages is for public project documentation only. Google OAuth verification and YouTube API project auditing are independent processes; this website does not automatically grant either approval.
+
+
+## Operational decision — 2026-11-29
+
+Google Auth Platform remains **External / Testing**. The operator deliberately declines production publishing, branding completion, domain verification and app verification. The OAuth refresh token normally expires after seven days in this configuration. Reauthorize when expired, not for every video. Access tokens normally last about one hour and can be refreshed while the refresh token remains valid. Revocation or other failures can require earlier reauthorization.
+
+## Local operation (Windows / PowerShell 7)
+
+Working directory: `Y:\KONZEPTE\01 NICHT ARBEIT\VIDEOS\YOUTUBE\AB 2026-10-05`.
+
+Run from the existing local project:
+
+```powershell
+Set-Location -LiteralPath 'Y:\KONZEPTE\01 NICHT ARBEIT\VIDEOS\YOUTUBE\AB 2026-10-05'
+& 'C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe' .\scripts\oauth_test.py
+.\VORSCHAU.bat
+# Only after successful preview:
+.\START_MONITORED.ps1
+```
+
+If authorization is required, complete the browser flow with the intended YouTube account and confirm the returned channel. OAuth succeeded on 2026-11-29. No production verification is planned.
+
+## Batch lifecycle and recovery
+
+- INPUT contains source recordings and is not automatically emptied by the pipeline.
+- TRANSCRIPTS and METADATA contain generated results; logs contain execution output.
+- DONE is an existing project directory; the previous run explicitly reported that original recordings remain in INPUT.
+- Preserve config/client_secret.json, config/token.json and config/pipeline_state.json locally.
+- The pipeline uses SHA-256 and local/remote upload information for duplicate detection. Preserve state across batches.
+- Before cleaning old generated results, confirm no pipeline is running and that INPUT contains only the intended new batch.
+- The previous run ended with zero errors and a final scheduled publication of 2027-03-31 00:00 (+02:00). Actual future scheduling must be queried again; do not assume dates or upload success.
+- On 2026-11-29 old generated results, logs and backups were removed locally. Active scripts, configuration and upload state were retained.
+- Preview before starting monitored uploads. Inspect logs and YouTube Studio after completion.
+- No local source files have been imported into this repository. Dependency versions and current runtime readiness must be checked locally.
