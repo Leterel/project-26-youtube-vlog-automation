@@ -1,79 +1,171 @@
-# YouTube Vlog Automation
+# Project 26 - YouTube Vlog Automation
 
-Local AI-powered YouTube vlog automation using Whisper (CUDA), Ollama, Python and the YouTube Data API v3.
+## Zweck
 
-## Purpose
+Lokale KI-gestuetzte Verarbeitung und zeitgesteuerte
+Veroeffentlichung eigener YouTube-Videos.
 
-This is a **personal, locally operated** project for processing the owner's vlog recordings, generating transcripts and suggested metadata, and uploading/scheduling videos on the owner's YouTube channel. This project is separate from [Project 15: YouTube Shorts Automation](https://github.com/Leterel/project-15-youtube-shorts-automation), which creates synthetic short-form videos.
+## Infrastruktur
 
-## Public project information
+- Windows / PowerShell 7
+- Python 3.12
+- NVIDIA RTX 3080 / CUDA
+- FFmpeg
+- OpenAI Whisper Turbo
+- Ollama / Qwen3:8b
+- YouTube Data API v3
+- Google OAuth 2.0
 
-The [project home page](https://leterel.github.io/project-26-youtube-vlog-automation/) and [privacy policy](https://leterel.github.io/project-26-youtube-vlog-automation/privacy.html) are maintained in `docs/` for GitHub Pages. These pages are optional documentation. GitHub Pages deployment and Google OAuth production verification are not required for the chosen workflow.
+## Verbindlicher Workflow
 
-## Existing local implementation
+### 1. Vorbereitung
 
-The working local pipeline already exists independently of this repository. Its documented components include Python 3.12, Whisper Turbo with NVIDIA CUDA, Ollama Qwen3:8b and Google OAuth 2.0. The local workflow uses `INPUT`, `TRANSCRIPTS`, `METADATA`, `DONE` and `logs` directories.
+Neue MP4-Dateien in INPUT ablegen.
 
-The current local source code has **not been imported or audited for publication**. No claim is made that cloning this repository provides a runnable uploader yet.
+ACHTUNG: Ollama serve und Ollama list pruefen.
+Der Vorschau-Preflight prueft Ollama und Qwen3:8b
+und startet den Server bei Bedarf automatisch.
 
-## Security and publishing
+Google OAuth pruefen. Bei Bedarf:
 
-Do not commit OAuth tokens, client secrets, channel state, unreviewed logs, original recordings, transcripts or generated metadata. The included `.gitignore` provides a baseline defense, not a substitute for reviewing every commit.
+    python scripts/oauth_test.py
 
-GitHub Pages is for public project documentation only. Google OAuth verification and YouTube API project auditing are independent processes; this website does not automatically grant either approval.
+Google OAuth bleibt External / Testing.
+Refresh Tokens laufen nach sieben Tagen ab.
+Keine App- oder Domainverifizierung vorgesehen.
 
+### 2. Verpflichtende Vorschau
 
-## Operational decision — 2026-11-29
+    .\VORSCHAU.bat
 
-Google Auth Platform remains **External / Testing**. The operator deliberately declines production publishing, branding completion, domain verification and app verification. The OAuth refresh token normally expires after seven days in this configuration. Reauthorize when expired, not for every video. Access tokens normally last about one hour and can be refreshed while the refresh token remains valid. Revocation or other failures can require earlier reauthorization.
+Die Vorschau verarbeitet alle neuen Videos:
 
-## Local operation (Windows / PowerShell 7)
+- SHA-256-Pruefsummen
+- Duplikaterkennung
+- Whisper Turbo CUDA
+- TXT-Transkripte
+- Englische Videotitel
+- Englische Videobeschreibungen
+- Exakt 15 unterschiedliche Hashtags
+- Voraussichtliche Veroeffentlichungstermine
+- Vorschauprotokoll
 
-Working directory: `Y:\KONZEPTE\01 NICHT ARBEIT\VIDEOS\YOUTUBE\AB 2026-10-05`.
+Keine YouTube-Uploads in dieser Phase.
 
-Run from the existing local project:
+Metadaten und Termine anschliessend kontrollieren.
 
-```powershell
-Set-Location -LiteralPath 'Y:\KONZEPTE\01 NICHT ARBEIT\VIDEOS\YOUTUBE\AB 2026-10-05'
-& 'C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe' .\scripts\oauth_test.py
-.\VORSCHAU.bat
-# Only after successful preview:
-.\START_MONITORED.ps1
-```
+### 3. Upload
 
-If authorization is required, complete the browser flow with the intended YouTube account and confirm the returned channel. OAuth succeeded on 2026-11-29. No production verification is planned.
+    .\START_MONITORED.ps1
 
-## Batch lifecycle and recovery
+Alternativ:
 
-- INPUT contains source recordings and is not automatically emptied by the pipeline.
-- TRANSCRIPTS and METADATA contain generated results; logs contain execution output.
-- DONE is an existing project directory; the previous run explicitly reported that original recordings remain in INPUT.
-- Preserve config/client_secret.json, config/token.json and config/pipeline_state.json locally.
-- The pipeline uses SHA-256 and local/remote upload information for duplicate detection. Preserve state across batches.
-- Before cleaning old generated results, confirm no pipeline is running and that INPUT contains only the intended new batch.
-- The previous run ended with zero errors and a final scheduled publication of 2027-03-31 00:00 (+02:00). Actual future scheduling must be queried again; do not assume dates or upload success.
-- On 2026-11-29 old generated results, logs and backups were removed locally. Active scripts, configuration and upload state were retained.
-- Preview before starting monitored uploads. Inspect logs and YouTube Studio after completion.
-- No local source files have been imported into this repository. Dependency versions and current runtime readiness must be checked locally.
+    .\START.bat
 
+Eine erfolgreiche Vorschau ist erforderlich.
+Videos und Metadaten werden erneut validiert.
+Die Freigabe erfolgt durch Eingabe von UPLOAD.
 
-## Preflight and direct upload — 2026-11-29
+Keine erneute Whisper- oder Ollama-Verarbeitung.
 
-The local pipeline now calls a shared preflight before processing videos, regardless of which of the three launchers is used. It checks Python imports, FFmpeg availability, CUDA availability, Ollama API reachability, the configured qwen3:8b model and the presence of MP4 input. It displays input size, available project disk space and the seven-day OAuth testing reminder. If Ollama is unavailable, it attempts to start ollama serve in a separate Windows console and waits for the API. Existing OAuth and channel checks follow before video processing.
+Veroeffentlichungen werden taeglich geplant.
+Zeitzone: Europe/Berlin.
+Termine werden mit dem aktuellen Kanalstatus abgeglichen.
 
-The change was installed locally and passed Python AST syntax validation. Runtime validation and automatic server startup testing remain pending. Disk space is informational, and model presence does not prove successful inference.
+### 4. Live-Monitoring
 
-The previous preview was interrupted after two transcripts because Ollama was not running. No videos were uploaded by that preview. Ollama was subsequently started manually, its API returned HTTP 200, CUDA detected the RTX 3080 and qwen3:8b was listed. Existing nonempty transcripts are reused. The latest remote scheduled publication observed was 2027-04-05 00:00 Europe/Berlin.
+Der gemeinsame Launcher startet automatisch
+ein separates PowerShell-Monitorfenster.
 
-A full preview is mandatory by operating policy; the current code does not yet enforce it. Direct monitored upload: `.\START_MONITORED.ps1`. The pipeline retains its duplicate checks and stops on upload errors. The new local pipeline backup is retained until runtime validation. Source code remains local and has not been published.
+Anzeige:
 
+- Gesamtfortschritt
+- Anzahl erledigter Videos
+- Aktuelles Video
+- Verarbeitungsphase
+- Startzeit und Laufzeit
+- Geschaetzte Restlaufzeit und Endzeit
+- Uploadfortschritt pro Datei
+- Durchschnittliche Uploadrate in Mbps
+- Uebertragene GiB
+- GPU-Auslastung, VRAM und Temperatur
+- Fehlerzaehler
+- Live-Protokoll
+- Pipeline-Exitcode
 
-## Binding operating policy — 2026-11-29
+Die Uploadwerte basieren auf API-Fortschrittsmeldungen.
+ETA-Werte sind Schaetzungen.
+Whisper und Ollama liefern hier keinen exakten
+prozentualen Einzelfortschritt.
 
-1. Preview: check Ollama (ollama serve / ollama list), Qwen3:8b, FFmpeg, Whisper Turbo with NVIDIA CUDA, OAuth and INPUT. Generate TXT transcripts (not SRT), English titles and descriptions, exactly 15 distinct hashtags and proposed publication dates.
-2. Review all generated metadata and dates before upload.
-3. Monitored upload: reuse validated cached results. Current implementation still checks AI dependencies and can regenerate missing results; a strict upload-only gate is planned, not implemented.
-4. Verify successful uploads, processing and publication dates in YouTube Studio.
-5. Cleanup only after verification and explicit operator approval. Remove completed batch files and generated results only if no longer needed; preserve configuration, persistent upload state, active scripts and documentation. PowerShell Remove-Item bypasses the recycle bin; recycle-bin support on Y: is unverified. YouTube is not a lossless original-file backup.
+### 5. Abschlusskontrolle
 
-No RUSH mode is planned. The new backup remains until runtime validation. The full startup checklist and strict phase separation are pending implementation. No automatic deletion is authorized.
+YouTube Studio kontrollieren:
+
+- Alle erwarteten Videos vorhanden
+- Verarbeitung erfolgreich
+- Metadaten korrekt
+- Veroeffentlichungstermine korrekt
+- Keine unerwarteten Sichtbarkeitsbeschraenkungen
+
+Ein erfolgreicher API-Upload garantiert nicht
+die spaetere oeffentliche Veroeffentlichung.
+
+### 6. Cleanup
+
+    .\CLEANUP.ps1
+
+Nur nach erfolgreicher Abschlusskontrolle.
+
+Die Bereinigung erfordert eine ausdrueckliche Bestaetigung.
+INPUT und persistenter Upload-Status bleiben erhalten.
+
+Remove-Item verwendet keinen Papierkorb.
+YouTube ersetzt kein verlustfreies Original-Backup.
+
+## Projektstruktur
+
+    config/
+    INPUT/
+    TRANSCRIPTS/
+    METADATA/
+    DONE/
+    logs/
+    scripts/
+        pipeline.py
+        oauth_test.py
+        find_last_scheduled.py
+        monitor.ps1
+        launch.ps1
+    VORSCHAU.bat
+    START.bat
+    START_MONITORED.ps1
+    CLEANUP.ps1
+    README.md
+
+## Sicherheit
+
+- Keine parallelen Pipeline-Instanzen.
+- Keine automatischen Loeschungen.
+- Keine Zugangsdaten auf GitHub.
+- Keine privaten Transkripte oder Videos auf GitHub.
+- Kein RUSH-Modus.
+- Vorschau ist verpflichtend.
+- Originalvideos bleiben unveraendert.
+
+## Projektstatus 29.11.2026
+
+- 41 neue MP4-Dateien.
+- 52,74 GiB.
+- OAuth erneuert.
+- Letzter bekannter Termin: 05.04.2027.
+- Erwarteter neuer Zeitraum: 06.04.2027 bis 16.05.2027,
+  sofern alle 41 Videos neu sind.
+- Python- und Monitoring-Syntax geprueft.
+- Vollstaendiger praktischer Test noch ausstehend.
+
+## Repository
+
+https://github.com/Leterel/project-26-youtube-vlog-automation
+
+Eigenstaendig und getrennt von Projekt 15 und Projekt 16.
