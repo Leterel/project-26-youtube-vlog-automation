@@ -1,0 +1,29 @@
+# Local credentials and OAuth state
+config/
+**/client_secret*.json
+**/token*.json
+**/pipeline_state*.json
+.env
+.env.*
+!.env.example
+
+# Private source and generated media
+INPUT/
+DONE/
+TRANSCRIPTS/
+METADATA/
+logs/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.srt
+*.vtt
+
+# Python and local runtime
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
