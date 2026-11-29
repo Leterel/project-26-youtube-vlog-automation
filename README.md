@@ -65,4 +65,15 @@ The change was installed locally and passed Python AST syntax validation. Runtim
 
 The previous preview was interrupted after two transcripts because Ollama was not running. No videos were uploaded by that preview. Ollama was subsequently started manually, its API returned HTTP 200, CUDA detected the RTX 3080 and qwen3:8b was listed. Existing nonempty transcripts are reused. The latest remote scheduled publication observed was 2027-04-05 00:00 Europe/Berlin.
 
-A full preview is optional if the operator accepts uploading without reviewing generated metadata first. Direct monitored upload: `.\START_MONITORED.ps1`. The pipeline retains its duplicate checks and stops on upload errors. The new local pipeline backup is retained until runtime validation. Source code remains local and has not been published.
+A full preview is mandatory by operating policy; the current code does not yet enforce it. Direct monitored upload: `.\START_MONITORED.ps1`. The pipeline retains its duplicate checks and stops on upload errors. The new local pipeline backup is retained until runtime validation. Source code remains local and has not been published.
+
+
+## Binding operating policy — 2026-11-29
+
+1. Preview: check Ollama (ollama serve / ollama list), Qwen3:8b, FFmpeg, Whisper Turbo with NVIDIA CUDA, OAuth and INPUT. Generate TXT transcripts (not SRT), English titles and descriptions, exactly 15 distinct hashtags and proposed publication dates.
+2. Review all generated metadata and dates before upload.
+3. Monitored upload: reuse validated cached results. Current implementation still checks AI dependencies and can regenerate missing results; a strict upload-only gate is planned, not implemented.
+4. Verify successful uploads, processing and publication dates in YouTube Studio.
+5. Cleanup only after verification and explicit operator approval. Remove completed batch files and generated results only if no longer needed; preserve configuration, persistent upload state, active scripts and documentation. PowerShell Remove-Item bypasses the recycle bin; recycle-bin support on Y: is unverified. YouTube is not a lossless original-file backup.
+
+No RUSH mode is planned. The new backup remains until runtime validation. The full startup checklist and strict phase separation are pending implementation. No automatic deletion is authorized.
