@@ -169,3 +169,44 @@ YouTube ersetzt kein verlustfreies Original-Backup.
 https://github.com/Leterel/project-26-youtube-vlog-automation
 
 Eigenstaendig und getrennt von Projekt 15 und Projekt 16.
+
+## Bekannte Einschraenkungen und spaetere Verbesserungen
+
+Status: 29.11.2026
+Prioritaet: Niedrig / nicht betriebsblockierend
+
+Die aktuelle Version bleibt fuer den produktiven Betrieb
+unveraendert. Folgende Verbesserungen werden zurueckgestellt:
+
+- Ein einziges Windows-Terminal-Fenster mit PowerShell 7.6.
+- Tab 1: Ollama Serve mit Serverprotokoll.
+- Tab 2: Pipeline und integriertes Live-TUI.
+- Keine zusaetzlichen klassischen CMD- oder PowerShell-Fenster.
+- Zusammenfuehrung von Launcher und Live-Monitoring.
+- Sichtbarer SHA-256-Fortschritt inklusive Dateiname,
+  gelesener Datenmenge, Prozent und ETA.
+- Verbesserte Darstellung von GPU-Auslastung, VRAM,
+  Temperatur, Uploadrate und Gesamtfortschritt.
+- Eindeutige Abschlussanzeige mit finaler Laufzeit
+  und tatsaechlichem Endzeitpunkt.
+
+Aktuell startet der Launcher ein separates PowerShell-
+Monitorfenster. Die initiale SHA-256-Pruefung aller
+Quelldateien besitzt keine eigene Fortschrittsanzeige.
+
+Der Preflight und der automatische Monitorstart wurden
+am 29.11.2026 erfolgreich praktisch beobachtet.
+Der vollstaendige Vorschau- und Uploadtest steht noch aus.
+
+Diese Einschraenkungen erfordern keinen Abbruch der
+laufenden Vorschau und keine sofortige Codeaenderung.
+
+Der verbindliche Betriebsablauf bleibt:
+
+1. Vorschau und Kontrolle.
+2. Upload und Kontrolle.
+3. Bereinigung nach ausdruecklicher Freigabe.
+
+Keine weiteren Entwicklungsarbeiten fuer den aktuellen Batch,
+sofern keine betriebsrelevanten Fehler auftreten.
+
