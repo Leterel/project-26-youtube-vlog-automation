@@ -151,7 +151,7 @@ while ($true) {
 
     if ($hashStart -and $hashRead -gt 0 -and -not $hashDone) {
         $seconds = ($now - $hashStart).TotalSeconds
-        $remainingBytes = [math]::Max(0, $hashSize - $hashRead)
+        $remainingBytes = [math]::Max([long]0, [long]($hashSize - $hashRead))
 
         $hashEta = [timespan]::FromSeconds(
             $seconds / $hashRead * $remainingBytes

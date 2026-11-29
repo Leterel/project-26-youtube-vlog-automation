@@ -259,3 +259,27 @@ ersetzen keinen Laufzeittest.
 
 Keine automatische Loeschung der Originalvideos.
 
+
+## Hotfix 30.11.2026: Int64 im Live-TUI
+
+Beim ersten produktiven Upload des integrierten TUI
+trat ein Int32-Ueberlauf in Math.Max auf.
+
+- Batch: 41 MP4 / 52.74 GiB.
+- Datenmenge: 56.623.682.150 Bytes.
+- Ursache: automatische Auswahl der Int32-Ueberladung.
+- Loesung: explizite Int64-Typisierung beider Argumente.
+- Betroffene Datei: scripts/monitor.ps1.
+- Pipeline und Uploadlogik blieben unveraendert.
+- Der laufende Uploadprozess wurde nicht neu gestartet.
+- Der korrigierte Monitor wurde erneut verbunden.
+- Live-TUI und Uploadfortschritt funktionieren.
+- Beobachtete Uploadrate: 20.63 Mbps.
+- Vollstaendiger Uploadabschluss noch ausstehend.
+
+Der urspruengliche Launcher wurde durch den Monitorfehler
+vorzeitig beendet. Deshalb muss der finale Uploadstatus
+anhand des Logs und YouTube Studio kontrolliert werden.
+
+Keine erneute Vorschau erforderlich.
+Keine automatische Loeschung der Originalvideos.
