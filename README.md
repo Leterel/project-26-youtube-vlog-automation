@@ -55,3 +55,14 @@ If authorization is required, complete the browser flow with the intended YouTub
 - On 2026-11-29 old generated results, logs and backups were removed locally. Active scripts, configuration and upload state were retained.
 - Preview before starting monitored uploads. Inspect logs and YouTube Studio after completion.
 - No local source files have been imported into this repository. Dependency versions and current runtime readiness must be checked locally.
+
+
+## Preflight and direct upload — 2026-11-29
+
+The local pipeline now calls a shared preflight before processing videos, regardless of which of the three launchers is used. It checks Python imports, FFmpeg availability, CUDA availability, Ollama API reachability, the configured qwen3:8b model and the presence of MP4 input. It displays input size, available project disk space and the seven-day OAuth testing reminder. If Ollama is unavailable, it attempts to start ollama serve in a separate Windows console and waits for the API. Existing OAuth and channel checks follow before video processing.
+
+The change was installed locally and passed Python AST syntax validation. Runtime validation and automatic server startup testing remain pending. Disk space is informational, and model presence does not prove successful inference.
+
+The previous preview was interrupted after two transcripts because Ollama was not running. No videos were uploaded by that preview. Ollama was subsequently started manually, its API returned HTTP 200, CUDA detected the RTX 3080 and qwen3:8b was listed. Existing nonempty transcripts are reused. The latest remote scheduled publication observed was 2027-04-05 00:00 Europe/Berlin.
+
+A full preview is optional if the operator accepts uploading without reviewing generated metadata first. Direct monitored upload: `.\START_MONITORED.ps1`. The pipeline retains its duplicate checks and stops on upload errors. The new local pipeline backup is retained until runtime validation. Source code remains local and has not been published.
