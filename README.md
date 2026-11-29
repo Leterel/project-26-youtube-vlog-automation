@@ -210,3 +210,52 @@ Der verbindliche Betriebsablauf bleibt:
 Keine weiteren Entwicklungsarbeiten fuer den aktuellen Batch,
 sofern keine betriebsrelevanten Fehler auftreten.
 
+
+## Update 30.11.2026: Integriertes Terminal und UTF-8
+
+Die erfolgreiche Vorschau des aktuellen Batches wurde
+mit 41/41 Videos, 0 Fehlern und Exitcode 0 abgeschlossen.
+
+- INPUT: 41 MP4 / 52.74 GiB.
+- Erster Durchlauf: 18 Minuten 54 Sekunden, ein Fehler.
+- Wiederholung mit UTF-8: 1 Minute 55 Sekunden, null Fehler.
+- Geplante Veroeffentlichungen: 06.04.2027 bis 16.05.2027.
+- Ursache des ersten Fehlers: Windows CP1252 / UnicodeEncodeError.
+- PYTHONUTF8 und PYTHONIOENCODING sind dauerhaft integriert.
+
+### Terminal-Aufbau
+
+Ein Windows-Terminal-Fenster mit PowerShell 7.6:
+
+- Tab 1: ollama serve (nur fuer Vorschau erforderlich).
+- Tab 2: VORSCHAU.bat oder START_MONITORED.ps1.
+- Pipeline arbeitet ohne separates Konsolenfenster.
+- Live-TUI verwendet das aktuelle Terminal.
+- Ollama wird nicht mehr in einer zusaetzlichen Konsole
+  automatisch gestartet. Bei Bedarf manuell starten.
+
+### Monitoring
+
+- Gesamtfortschritt und Videoanzahl.
+- Initialer SHA256-Fortschritt mit GiB, Prozent und ETA.
+- GPU-Auslastung, VRAM und Temperatur.
+- Uploadfortschritt, durchschnittliche Mbps und Datenmenge.
+- Startzeit, Laufzeit, geschaetztes Ende und Abschlusszeit.
+- Aktuelle Datei, Phase, Termin und Live-Log.
+
+ETA bleibt eine Schaetzung. Die zweite SHA256-Pruefung
+pro Video besitzt keine eigene Byte-Fortschrittsanzeige.
+
+### Sicherheit und Teststatus
+
+Die bestehende Vorschau und ihre Metadaten bleiben erhalten.
+Upload erfordert weiterhin eine ausdrueckliche UPLOAD-Freigabe
+und die Pruefung des Vorschau-Manifests.
+
+Der UTF-8-Fix wurde praktisch erfolgreich getestet.
+Der neue integrierte Launcher und das neue TUI muessen
+noch praktisch getestet werden. Syntaxpruefungen allein
+ersetzen keinen Laufzeittest.
+
+Keine automatische Loeschung der Originalvideos.
+

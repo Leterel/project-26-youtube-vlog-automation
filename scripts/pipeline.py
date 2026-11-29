@@ -43,11 +43,20 @@ def load_json(path, default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 
-def sha256(path):
+def sha256(path, report=None):
     h = hashlib.sha256()
+    processed = 0
+    last_report = 0.0
     with path.open('rb') as f:
         for chunk in iter(lambda: f.read(4 * 1024 * 1024), b''):
             h.update(chunk)
+            processed += len(chunk)
+            now = time.monotonic()
+            if report and now - last_report >= 1:
+                report(processed)
+                last_report = now
+    if report:
+        report(processed)
     return h.hexdigest()
 
 
@@ -113,7 +122,7 @@ def transcript(video, digest):
         return path.read_text(encoding='utf-8-sig', errors='replace')
     print('  Whisper Turbo CUDA ...', flush=True)
     command = [sys.executable, '-m', 'whisper', str(video), '--model', 'turbo', '--device', 'cuda', '--output_format', 'txt', '--output_dir', str(TRANSCRIPTS)]
-    subprocess.run(command, check=True, cwd=str(ROOT))
+    subprocess.run(command, check=True, cwd=str(ROOT), stderr=subprocess.STDOUT)
     if not path.exists() or not path.stat().st_size:
         raise RuntimeError('Whisper hat kein gültiges Transkript erzeugt.')
     stamp.write_text(digest, encoding='ascii')
@@ -241,26 +250,16 @@ def preflight(upload_mode=False):
     try:
         models = ollama_models()
     except OSError:
-        print('[INFO] Ollama nicht erreichbar. Starte Server ...', flush=True)
+        print('[INFO] Ollama nicht erreichbar. Server manuell starten.', flush=True)
 
         executable = shutil.which('ollama')
         if not executable:
             raise RuntimeError('Ollama nicht gefunden.')
 
-        subprocess.Popen(
-            [executable, 'serve'],
-            creationflags=subprocess.CREATE_NEW_CONSOLE
+        raise RuntimeError(
+            'Ollama nicht erreichbar. Im ersten Windows-Terminal-Tab '
+            'ollama serve starten und Vorschau erneut ausfuehren.'
         )
-
-        for attempt in range(30):
-            time.sleep(2)
-            try:
-                models = ollama_models()
-                break
-            except OSError:
-                continue
-        else:
-            raise RuntimeError('Ollama nach 60 Sekunden nicht erreichbar.')
 
     print('[OK] Ollama API')
 
@@ -318,7 +317,22 @@ def main():
     print(f'INPUT: {len(files)} MP4 | Modus: {"UPLOAD" if args.upload else "VORSCHAU (kein Upload)"}')
     if not files:
         raise RuntimeError('Keine MP4-Dateien in INPUT.')
-    fingerprints = {v.name: sha256(v) for v in files}
+    fingerprints = {}
+    batch_bytes = sum(v.stat().st_size for v in files)
+    batch_read = 0
+    print(f'BATCH_BYTES {batch_bytes}', flush=True)
+
+    for index, video in enumerate(files, 1):
+        file_size = video.stat().st_size
+        print(f'HASH_FILE {index} {len(files)} {video.name}', flush=True)
+
+        def report_hash(processed):
+            print(f'HASH_PROGRESS {batch_read + processed} {batch_bytes}', flush=True)
+
+        fingerprints[video.name] = sha256(video, report_hash)
+        batch_read += file_size
+
+    print('HASH_DONE', flush=True)
     prepared = {}
     if args.upload:
         manifest = load_json(manifest_path, {})
@@ -334,7 +348,8 @@ def main():
             meta = load_json(path, {})
             if not valid_metadata(meta) or meta.get('source_sha256') != digest or entry.get('metadata_sha256') != sha256(path):
                 raise RuntimeError(f'Vorschau fehlt oder Metadaten geaendert: {video.name}')
-        if input('Vorschau kontrolliert? UPLOAD eingeben: ').strip() != 'UPLOAD':
+        print('Vorschau kontrolliert? UPLOAD eingeben:', flush=True)
+        if input().strip() != 'UPLOAD':
             return 1
     failures = 0
     for video in files:
@@ -404,6 +419,10 @@ def main():
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr = sys.stdout
+    os.environ['PYTHONUTF8'] = '1'
+    os.environ['PYTHONIOENCODING'] = 'utf-8'
     import msvcrt
     CONFIG.mkdir(parents=True, exist_ok=True)
     with (CONFIG / 'pipeline.lock').open('a+b') as lock:
