@@ -25,6 +25,7 @@ $stderr = "$log.stderr"
 $stdin = "$log.stdin"
 
 $arguments = "-u `"$pipeline`""
+$autoShutdown = $false
 
 if ($Mode -eq 'UPLOAD') {
     Write-Host 'Vorschau, Beschreibungen und Hashtags kontrolliert?'
@@ -33,6 +34,21 @@ if ($Mode -eq 'UPLOAD') {
     if ((Read-Host 'Zur Freigabe UPLOAD eingeben') -cne 'UPLOAD') {
         Write-Host 'Abgebrochen.'
         exit 1
+    }
+
+    Write-Host ''
+    Write-Host 'Optional: PC nach erfolgreichem Upload herunterfahren.'
+    Write-Host 'ACHTUNG: Offene Programme werden dabei zwangsweise geschlossen.' -ForegroundColor Yellow
+
+    $autoShutdown = (
+        (Read-Host 'AUTO-SHUTDOWN aktivieren? [j/N]') -eq 'j'
+    )
+
+    if ($autoShutdown) {
+        Write-Host 'AUTO-SHUTDOWN AKTIV' -ForegroundColor Cyan
+    }
+    else {
+        Write-Host 'AUTO-SHUTDOWN DEAKTIVIERT'
     }
 
     $arguments += ' --upload'
@@ -53,7 +69,16 @@ $process = Start-Process `
     -PassThru
 
 try {
-    & $monitor -Log $log -Mode $Mode -Process $process
+    $null = $process.Handle
+
+    try {
+        & $monitor -Log $log -Mode $Mode -Process $process
+    }
+    catch {
+        Write-Warning "TUI-Fehler: $_"
+        Write-Host 'Warte auf den unabhaengigen Pipelineabschluss.'
+        $process.WaitForExit()
+    }
 }
 finally {
     if (-not $process.HasExited) {
@@ -82,4 +107,48 @@ Add-Content -LiteralPath $log `
 Remove-Item -LiteralPath $stdin, $stderr -ErrorAction SilentlyContinue
 
 Write-Host "Log: $log"
+if ($Mode -eq 'UPLOAD' -and $autoShutdown) {
+    $result = @(Get-Content -LiteralPath $log -Encoding utf8)
+
+    $header = $result |
+        Where-Object { $_ -match '^INPUT:\s*\d+\s*MP4' } |
+        Select-Object -Last 1
+
+    $expected = 0
+
+    if ($header -match '^INPUT:\s*(\d+)\s*MP4') {
+        $expected = [int]$Matches[1]
+    }
+
+    $completed = @($result | Where-Object {
+        $_ -match '^\s*(OK: https://|Bereits auf YouTube vorhanden:|Laut lokalem Status bereits hochgeladen:|Schon hochgeladen:)'
+    }).Count
+
+    $failures = @($result | Where-Object {
+        $_ -match '^\s*FEHLER:'
+    }).Count
+
+    if (
+        $null -ne $exitCode -and
+        $exitCode -eq 0 -and
+        $expected -gt 0 -and
+        $completed -eq $expected -and
+        $failures -eq 0 -and
+        ($result -match 'Fertig\. Fehler: 0\.')
+    ) {
+        Write-Host 'UPLOAD ERFOLGREICH.' -ForegroundColor Green
+        Write-Host 'Shutdown in 60 Sekunden.'
+        Write-Host 'Abbrechen: shutdown.exe /a'
+
+        shutdown.exe /s /f /t 60
+
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'Windows-Shutdown fehlgeschlagen.'
+        }
+    }
+    else {
+        Write-Warning 'Uploadabschluss nicht bestaetigt. Kein Shutdown.'
+    }
+}
+
 exit $exitCode

@@ -18,6 +18,7 @@ function New-Bar {
     return ('#' * $filled) + ('.' * ($Width - $filled))
 }
 
+$null = $Process.Handle
 $start = $Process.StartTime
 $hashStart = $null
 
@@ -69,7 +70,7 @@ while ($true) {
                 $hashDone = $true
                 $phase = 'SHA256 abgeschlossen'
             }
-            '^\s*(.+\.mp4)\s*$' {
+            '^(?!HASH_FILE\s)\s*(.+\.mp4)\s*$' {
                 $current = $Matches[1]
                 $phase = 'Dateipruefung / Cache'
                 $sent = 0
@@ -116,7 +117,18 @@ while ($true) {
         }
     }
 
-    $now = if ($finished) { $Process.ExitTime } else { Get-Date }
+    $now = Get-Date
+
+    if ($finished) {
+        try {
+            $exitTime = $Process.ExitTime
+
+            if ($null -ne $exitTime) {
+                $now = $exitTime
+            }
+        }
+        catch {}
+    }
     $elapsed = $now - $start
 
     $percent = if ($total -gt 0) {
@@ -233,12 +245,22 @@ while ($true) {
     if ($finished) {
         $Process.WaitForExit()
 
-        $code = $Process.ExitCode
-        $color = if ($code -eq 0) { 'Green' } else { 'Red' }
+        $code = $null
+
+        try {
+            $code = $Process.ExitCode
+        }
+        catch {}
+        $color = if ($null -ne $code -and $code -eq 0) { 'Green' } else { 'Red' }
 
         Write-Host ''
         Write-Host '============================================================'
-        Write-Host " PIPELINE EXITCODE: $code" -ForegroundColor $color
+        if ($null -eq $code) {
+            Write-Host ' PIPELINE EXITCODE: Nicht verfuegbar' -ForegroundColor Yellow
+        }
+        else {
+            Write-Host " PIPELINE EXITCODE: $code" -ForegroundColor $color
+        }
         Write-Host " ABSCHLUSS: $done / $total Videos"
         Write-Host " ENDE: $end"
         Write-Host '============================================================'

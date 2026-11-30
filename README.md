@@ -283,3 +283,69 @@ anhand des Logs und YouTube Studio kontrolliert werden.
 
 Keine erneute Vorschau erforderlich.
 Keine automatische Loeschung der Originalvideos.
+
+
+## Produktiver Abschluss 30.11.2026
+
+Der vollstaendige Batch wurde erfolgreich verarbeitet.
+
+- INPUT: 41 MP4 / 52.74 GiB.
+- Vorschau: 41/41, 0 Fehler.
+- Upload: 41/41, 0 Fehler.
+- Uploaddauer: ca. 5 Stunden 49 Minuten.
+- Beobachtete Uploadrate: ca. 22 Mbps.
+- Veroeffentlichungen: 06.04.2027 bis 16.05.2027.
+- Rhythmus: taeglich um 00:00 Uhr, Europe/Berlin.
+- Keine erneute Vorschau oder Uploadwiederholung notwendig.
+
+### Abschluss-Hotfix
+
+- Prozesshandle fuer den Monitor wird explizit geoeffnet.
+- Fehlende ExitTime wird defensiv behandelt.
+- Fehlender ExitCode wird nicht als Erfolg interpretiert.
+- HASH_FILE wird nicht mehr als regulaere Videodatei erkannt.
+- TUI-Fehler unterbrechen nicht die laufende Upload-Pipeline.
+- Launcher wartet bei TUI-Fehlern auf das Prozessende.
+- Int64-Fix bleibt erhalten.
+
+### Optionaler Auto-Shutdown
+
+Beim Start des Uploads wird optional Auto-Shutdown angeboten.
+Standard: deaktiviert.
+
+Bei Aktivierung erfolgt der Shutdown nur nach:
+
+1. Beendigung des Python-Prozesses.
+2. Exitcode 0.
+3. Vollstaendig verarbeitetem Batch.
+4. Null protokollierten Uploadfehlern.
+5. Regulaerer Abschlussmeldung.
+
+Windows-Shutdown: shutdown.exe /s /f /t 60
+
+Der Parameter /f erlaubt den Shutdown bei gesperrtem Windows.
+Ungespeicherte Dokumente koennen verloren gehen.
+
+Abbruch innerhalb der Wartezeit: shutdown.exe /a
+
+Bei Uploadfehlern bleibt der Rechner eingeschaltet.
+Keine automatische Loeschung von Batch-Daten.
+
+### Bereinigung
+
+Nach Kontrolle in YouTube Studio koennen Originalvideos,
+Transkripte, Metadaten, Logs, DONE-Inhalte und das
+Vorschau-Manifest entfernt werden.
+
+Aktive Skripte, OAuth-Konfiguration, SHA256-Uploadstatus
+und Dokumentation bleiben erhalten.
+
+Originalvideos werden nicht automatisch geloescht.
+YouTube ist kein verlustfreies Originalvideo-Backup.
+
+### Validierungsstatus
+
+Der produktive Upload wurde erfolgreich abgeschlossen.
+Der nachtraegliche TUI-Abschluss-Hotfix und die dauerhaft
+integrierte Shutdown-Option werden statisch geprueft.
+Ein erneuter produktiver Test erfolgt beim naechsten Batch.
